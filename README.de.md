@@ -15,7 +15,7 @@ Eine Tour lässt sich jederzeit beenden. Tipps kommen von Haus aus höchstens ei
 
 ## Einrichten
 
-Setzt .NET 11 voraus.
+Setzt .NET 11 voraus. `AgredoApplication.Maui.Tutorial` zielt auf `net11.0` sowie `net11.0-android`, `net11.0-ios` (15.0 und neuer), `net11.0-maccatalyst` (15.0 und neuer) und `net11.0-windows10.0.19041.0`. Apps auf einem neueren Windows-Build, etwa `net11.0-windows10.0.26100.0`, können es ebenfalls nutzen.
 
 ```
 dotnet add package AgredoApplication.Maui.Tutorial

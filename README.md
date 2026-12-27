@@ -15,7 +15,7 @@ Users can leave a tour at any time. Tips come at most once a day by default.
 
 ## Setup
 
-Requires .NET 11.
+Requires .NET 11. `AgredoApplication.Maui.Tutorial` targets `net11.0` as well as `net11.0-android`, `net11.0-ios` (15.0 and newer), `net11.0-maccatalyst` (15.0 and newer) and `net11.0-windows10.0.19041.0`. Apps on a newer Windows build, such as `net11.0-windows10.0.26100.0`, can use it too.
 
 ```
 dotnet add package AgredoApplication.Maui.Tutorial
