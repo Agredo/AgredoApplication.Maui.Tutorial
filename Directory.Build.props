@@ -1,11 +1,13 @@
 <Project>
 	<PropertyGroup>
 		<!-- An app can set MauiTargetFrameworks globally (-p:MauiTargetFrameworks=…) to build for one platform only. -->
-		<MauiTargetFrameworks>net11.0-android;net11.0-ios;net11.0-maccatalyst</MauiTargetFrameworks>
-		<MauiTargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(MauiTargetFrameworks);net11.0-windows10.0.26100.0</MauiTargetFrameworks>
+		<!-- Plain net11.0 is for hosts that bring their own platform, such as Avalonia on Linux. The Windows version is the
+		     lowest that MAUI supports, because apps can only use packages with the same or a lower one. -->
+		<MauiTargetFrameworks>net11.0;net11.0-android;net11.0-ios;net11.0-maccatalyst</MauiTargetFrameworks>
+		<MauiTargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(MauiTargetFrameworks);net11.0-windows10.0.19041.0</MauiTargetFrameworks>
 
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">16.0</SupportedOSPlatformVersion>
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
