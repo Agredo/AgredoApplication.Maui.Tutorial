@@ -1,6 +1,6 @@
 # AgredoApplication.Maui.Tutorial
 
-**English** · [Deutsch](README.de.md)
+**English** · [Deutsch](https://github.com/Agredo/AgredoApplication.Maui.Tutorial/blob/main/README.de.md)
 
 Tutorials for .NET MAUI that react to what people do. The app reports events such as `workout.finished`, and four building blocks use them:
 
@@ -15,7 +15,13 @@ Users can leave a tour at any time. Tips come at most once a day by default.
 
 ## Setup
 
-Requires .NET 11. Reference `AgredoApplication.Maui.Tutorial` in the MAUI project. View models and services only need `AgredoApplication.Tutorial`, which does not know MAUI.
+Requires .NET 11.
+
+```
+dotnet add package AgredoApplication.Maui.Tutorial
+```
+
+View models and services in projects of their own only need `AgredoApplication.Tutorial`, which does not know MAUI.
 
 ```csharp
 builder.UseAgredoTutorial(_ => new TutorialPlan
@@ -110,6 +116,10 @@ AgredoApplication.Tutorial.Tests  → xUnit v3
 
 [UniFit](https://github.com/Agredo/UniFit) uses this framework.
 
+## Publishing
+
+A tag such as `v0.1.0` publishes both packages with that version on nuget.org.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/Agredo/AgredoApplication.Maui.Tutorial/blob/main/LICENSE)

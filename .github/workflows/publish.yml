@@ -1,0 +1,75 @@
+name: Publish
+
+# A tag such as v0.1.0 publishes both packages with that version on nuget.org.
+# Other pushes only check that the packages can be built.
+on:
+  push:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  pack:
+    # Windows can build the libraries for all platforms.
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test --project AgredoApplication.Tutorial.Tests/AgredoApplication.Tutorial.Tests.csproj
+      - run: dotnet workload install maui
+      - name: Pack
+        shell: bash
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          [[ "$GITHUB_REF_TYPE" == tag ]] || VERSION=0.0.0-check
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::'$GITHUB_REF_NAME' is not a version such as v1.2.0"; exit 1; }
+          for project in AgredoApplication.Tutorial AgredoApplication.Maui.Tutorial; do
+            dotnet pack $project/$project.csproj -c Release -p:Version=$VERSION -o packages
+          done
+          ls -l packages
+      - name: Look into the packages
+        shell: bash
+        run: |
+          for file in packages/*.nupkg; do
+            echo "== $file"
+            unzip -l "$file" | awk '{print $4}' | grep -E "^lib/.*dll$|README|nuspec"
+            unzip -p "$file" "*.nuspec"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: packages/
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write # For trusted publishing: nuget.org hands out a key for one hour, nothing is stored here.
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: Agredo # The profile name on nuget.org
+      # The core first, because the MAUI package needs it. Symbol packages are sent along.
+      - run: |
+          for project in AgredoApplication.Tutorial AgredoApplication.Maui.Tutorial; do
+            dotnet nuget push "packages/$project.${GITHUB_REF_NAME#v}.nupkg" --api-key "$KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
+        env:
+          KEY: ${{ steps.login.outputs.NUGET_API_KEY }}

@@ -15,7 +15,13 @@ Eine Tour lässt sich jederzeit beenden. Tipps kommen von Haus aus höchstens ei
 
 ## Einrichten
 
-Setzt .NET 11 voraus. Das MAUI-Projekt verweist auf `AgredoApplication.Maui.Tutorial`. ViewModels und Services brauchen nur `AgredoApplication.Tutorial`, das kein MAUI kennt.
+Setzt .NET 11 voraus.
+
+```
+dotnet add package AgredoApplication.Maui.Tutorial
+```
+
+Eigene Projekte für ViewModels und Services brauchen nur `AgredoApplication.Tutorial`, das kein MAUI kennt.
 
 1. `builder.UseAgredoTutorial(_ => new TutorialPlan { … })` legt Touren, Tipps und Checklisten fest. Ein vollständiges Beispiel steht in der [englischen README](README.md#setup).
 2. Im Konstruktor der App `TutorialHost` übernehmen und `tutorials.Attach(this)` aufrufen.
@@ -44,6 +50,10 @@ Bedingungen lassen sich verbinden: `When.Happened("list.opened", 5) & When.Never
 - Fehlt ein Element, geht die Tour nach drei Sekunden ohne es weiter.
 - Der erste Hinweis legt den Inhalt der Seite in ein `TutorialLayer`. Wer das vermeiden will, nimmt es gleich als Wurzel der Seite.
 - Nach Touren und Tipps wird gesucht, wenn eine Seite erscheint oder ein Ereignis gemeldet wird.
+
+## Veröffentlichen
+
+Ein Tag wie `v0.1.0` veröffentlicht beide Pakete mit dieser Version auf nuget.org.
 
 ## Lizenz
 
