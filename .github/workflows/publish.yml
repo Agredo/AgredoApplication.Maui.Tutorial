@@ -35,13 +35,14 @@ jobs:
           done
           ls -l packages
       - name: Look into the packages
-        shell: bash
+        shell: python
         run: |
-          for file in packages/*.nupkg; do
-            echo "== $file"
-            unzip -l "$file" | awk '{print $4}' | grep -E "^lib/.*dll$|README|nuspec"
-            unzip -p "$file" "*.nuspec"
-          done
+          import glob, zipfile
+          for file in glob.glob("packages/*.nupkg"):
+              names = zipfile.ZipFile(file).namelist()
+              print("==", file, *[name for name in names if name.endswith((".dll", ".md"))], sep="\n")
+              print(zipfile.ZipFile(file).read(next(name for name in names if name.endswith(".nuspec"))).decode("utf-8-sig"))
+              assert "README.md" in names
       - uses: actions/upload-artifact@v4
         with:
           name: packages

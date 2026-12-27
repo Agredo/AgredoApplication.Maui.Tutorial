@@ -24,8 +24,8 @@
 		<PackageTags>maui;tutorial;tour;coachmarks;tips;checklist</PackageTags>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<!-- Not every public member needs a comment. -->
-		<NoWarn>$(NoWarn);CS1591</NoWarn>
+		<!-- Not every public member and parameter needs a comment. -->
+		<NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
