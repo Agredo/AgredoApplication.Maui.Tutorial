@@ -114,7 +114,7 @@ public sealed class TutorialHost(ITutorialEngine engine, TutorialOptions options
 
         await layer.FollowAsync();
         await layer.FadeToAsync(1, context.Theme.FadeMilliseconds);
-        SemanticScreenReader.Announce($"{active.Hint.Title.Value}. {active.Hint.Text.Value}");
+        ScreenReader.Announce($"{active.Hint.Title.Value}. {active.Hint.Text.Value}");
     }
 
     private void Remove()
