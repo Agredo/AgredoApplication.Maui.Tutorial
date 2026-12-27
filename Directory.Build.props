@@ -22,4 +22,16 @@
 		<RepositoryUrl>https://github.com/Agredo/AgredoApplication.Maui.Tutorial</RepositoryUrl>
 		<PackageTags>maui;tutorial</PackageTags>
 	</PropertyGroup>
+
+	<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('windows'))
+					And '$(PlatformTarget)' == ''
+					And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+		<PlatformTarget Condition="$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) == 'Arm64'">arm64</PlatformTarget>
+		<PlatformTarget Condition="'$(PlatformTarget)' == ''">x64</PlatformTarget>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(UseMaui)' != 'true'
+					And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'windows'">
+		<IsRidAgnostic>true</IsRidAgnostic>
+	</PropertyGroup>
 </Project>

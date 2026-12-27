@@ -25,7 +25,7 @@ public sealed class TutorialHost(ITutorialEngine engine, TutorialOptions options
     private void OnAppearing(Page appearing)
     {
         // Shells and tabs report themselves too.
-        if (appearing is ContentPage content && !options.IsExcluded(content))
+        if (appearing is ContentPage content)
         {
             page = content;
             LetSettle();
@@ -49,7 +49,7 @@ public sealed class TutorialHost(ITutorialEngine engine, TutorialOptions options
         // Only the latest call goes on after a wait.
         var current = ++round;
         await Task.Delay((int)Math.Max(0, readyAt - Environment.TickCount64));
-        if (current != round || page is not { } present)
+        if (current != round || page is not { } present || options.IsExcluded(present))
         {
             return;
         }
