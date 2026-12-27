@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFrameworks>$(MauiTargetFrameworks)</TargetFrameworks>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<Description>Tutorials for .NET MAUI: tours with a spotlight, steps to join in, tips at the right moment and checklists.</Description>
+		<!-- [BindableProperty] of the MAUI Community Toolkit is still marked as experimental. -->
+		<NoWarn>$(NoWarn);MCTEXP001</NoWarn>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="$(MauiCommunityToolkitVersion)" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\AgredoApplication.Tutorial\AgredoApplication.Tutorial.csproj" />
+	</ItemGroup>
+</Project>

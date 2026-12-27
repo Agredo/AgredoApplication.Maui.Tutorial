@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Description>Tours, tips and checklists that react to what the user does, without any user interface.</Description>
+  </PropertyGroup>
+</Project>

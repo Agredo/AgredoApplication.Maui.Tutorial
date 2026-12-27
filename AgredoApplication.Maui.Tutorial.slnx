@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AgredoApplication.Tutorial/AgredoApplication.Tutorial.csproj" />
+  <Project Path="AgredoApplication.Maui.Tutorial/AgredoApplication.Maui.Tutorial.csproj" />
+  <Project Path="AgredoApplication.Tutorial.Tests/AgredoApplication.Tutorial.Tests.csproj" />
+</Solution>

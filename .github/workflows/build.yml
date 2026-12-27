@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test --project AgredoApplication.Tutorial.Tests/AgredoApplication.Tutorial.Tests.csproj
+
+  maui:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, workload: maui-android, framework: net11.0-android }
+          - { os: windows-latest, workload: maui-windows, framework: net11.0-windows10.0.26100.0 }
+          - { os: macos-latest, workload: maui-ios, framework: net11.0-ios }
+          - { os: macos-latest, workload: maui-maccatalyst, framework: net11.0-maccatalyst }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet workload install ${{ matrix.workload }}
+      - run: dotnet build AgredoApplication.Maui.Tutorial/AgredoApplication.Maui.Tutorial.csproj -p:MauiTargetFrameworks=${{ matrix.framework }} -p:ValidateXcodeVersion=false
