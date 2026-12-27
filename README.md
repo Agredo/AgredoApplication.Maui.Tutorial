@@ -118,7 +118,7 @@ AgredoApplication.Tutorial.Tests  → xUnit v3
 
 ## Publishing
 
-A tag such as `v0.1.0` publishes both packages with that version on nuget.org.
+Every merged pull request publishes both packages on nuget.org and creates a GitHub release. By default 0.1.0 is followed by 0.1.1. The labels `minor` and `major` raise that part instead, `no-release` publishes nothing, and changes to documentation alone publish nothing either. The workflow can also be started by hand.
 
 ## License
 

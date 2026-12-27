@@ -1,20 +1,51 @@
 name: Publish
 
-# A tag such as v0.1.0 publishes both packages with that version on nuget.org.
-# Other pushes only check that the packages can be built.
+# Every merged pull request publishes a new version on nuget.org and creates a GitHub release.
+# .github/scripts/next_version.py decides about the version: the labels "minor", "major" and "no-release" change it.
 on:
   push:
+    branches: [ '**' ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      step:
+        description: Which part of the version goes up
+        type: choice
+        options: [ patch, minor, major ]
 
 permissions:
   contents: read
 
+# One after the other, so two merges never get the same version.
+concurrency:
+  group: publish-${{ github.ref }}
+
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      release: ${{ steps.next.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: next
+        run: python3 .github/scripts/next_version.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN: main
+          FIRST: 0.1.0
+          STEP: ${{ inputs.step }}
+
   pack:
     # Windows can build the libraries for all platforms.
+    needs: version
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -27,13 +58,12 @@ jobs:
       - name: Pack
         shell: bash
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          [[ "$GITHUB_REF_TYPE" == tag ]] || VERSION=0.0.0-check
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::'$GITHUB_REF_NAME' is not a version such as v1.2.0"; exit 1; }
           for project in AgredoApplication.Tutorial AgredoApplication.Maui.Tutorial; do
-            dotnet pack $project/$project.csproj -c Release -p:Version=$VERSION -o packages
+            dotnet pack $project/$project.csproj -c Release -p:Version=${VERSION:-0.0.0-check} -o packages
           done
           ls -l packages
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
       - name: Look into the packages
         shell: python
         run: |
@@ -49,12 +79,15 @@ jobs:
           path: packages/
 
   publish:
-    if: github.ref_type == 'tag'
-    needs: pack
+    if: needs.version.outputs.version != ''
+    needs: [ version, pack ]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      contents: write # For the release.
       id-token: write # For trusted publishing: nuget.org hands out a key for one hour, nothing is stored here.
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/setup-dotnet@v4
         with:
@@ -67,10 +100,17 @@ jobs:
         id: login
         with:
           user: Agredo # The profile name on nuget.org
-      # The core first, because the MAUI package needs it. Symbol packages are sent along.
-      - run: |
-          for project in AgredoApplication.Tutorial AgredoApplication.Maui.Tutorial; do
-            dotnet nuget push "packages/$project.${GITHUB_REF_NAME#v}.nupkg" --api-key "$KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+      # The core first, because the others need it. Symbol packages are sent along.
+      - name: Publish on nuget.org
+        run: |
+          for file in AgredoApplication.Tutorial.$VERSION AgredoApplication.Maui.Tutorial.$VERSION; do
+            dotnet nuget push "packages/$file.nupkg" --api-key "$KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
           done
         env:
           KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+      # Last, so a version that could not be published gets no release and the next run tries it again.
+      - name: Create the release
+        if: needs.version.outputs.release == 'true'
+        run: gh release create "v$VERSION" packages/*.nupkg --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
