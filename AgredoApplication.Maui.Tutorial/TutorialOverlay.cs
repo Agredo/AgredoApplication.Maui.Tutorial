@@ -135,7 +135,7 @@ internal sealed class TutorialOverlay : AbsoluteLayout
             Place(cover, spotlight.Hole ?? default);
         }
 
-        SetLayoutBounds(bubble, new Rect(spotlight.Bubble.X, spotlight.Bubble.Y, spotlight.Bubble.Width, AutoSize));
+        SetLayoutBounds((BindableObject)bubble, new Rect(spotlight.Bubble.X, spotlight.Bubble.Y, spotlight.Bubble.Width, AutoSize));
     }
 
     private static void Place(View view, Area area)

@@ -13,12 +13,13 @@ public sealed class TutorialHost(ITutorialEngine engine, TutorialOptions options
     private Hint? shown;
     private Hint? navigatedFor;
     private int round;
+    private long readyAt;
 
     public void Attach(Application app)
     {
         app.PageAppearing += (_, appearing) => OnAppearing(appearing);
         app.PageDisappearing += (_, disappearing) => OnDisappearing(disappearing);
-        engine.Changed += (_, _) => app.Dispatcher.Dispatch(() => _ = RefreshAsync(TimeSpan.Zero));
+        engine.Changed += (_, _) => app.Dispatcher.Dispatch(() => _ = RefreshAsync());
     }
 
     private void OnAppearing(Page appearing)
@@ -27,7 +28,8 @@ public sealed class TutorialHost(ITutorialEngine engine, TutorialOptions options
         if (appearing is ContentPage content && !options.IsExcluded(content))
         {
             page = content;
-            _ = RefreshAsync(options.StartDelay);
+            LetSettle();
+            _ = RefreshAsync();
         }
     }
 
@@ -40,11 +42,13 @@ public sealed class TutorialHost(ITutorialEngine engine, TutorialOptions options
         }
     }
 
-    private async Task RefreshAsync(TimeSpan delay)
+    private void LetSettle() => readyAt = Environment.TickCount64 + (long)options.StartDelay.TotalMilliseconds;
+
+    private async Task RefreshAsync()
     {
         // Only the latest call goes on after a wait.
         var current = ++round;
-        await Task.Delay(delay);
+        await Task.Delay((int)Math.Max(0, readyAt - Environment.TickCount64));
         if (current != round || page is not { } present)
         {
             return;
@@ -68,7 +72,12 @@ public sealed class TutorialHost(ITutorialEngine engine, TutorialOptions options
         {
             navigatedFor = active.Hint;
             await options.Navigate(route); // The page that appears continues.
-            _ = current == round ? RefreshAsync(options.StartDelay) : Task.CompletedTask;
+            if (current == round)
+            {
+                LetSettle();
+                await RefreshAsync();
+            }
+
             return;
         }
 
